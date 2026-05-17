@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#080810">
+<title>Escala · Painel Financeiro</title>
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=Satoshi:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:#D4A843;--gold-l:#F0C96A;--gold-d:rgba(212,168,67,.18);
+  --green:#3ECFA0;--green-d:rgba(62,207,160,.14);
+  --red:#F05C6A;--red-d:rgba(240,92,106,.14);
+  --amber:#F0A040;--amber-d:rgba(240,160,64,.14);
+  --blue:#5B9CF6;--blue-d:rgba(91,156,246,.14);
+  --purple:#9B7FEA;
+  --bg:#080810;--bg2:#0E0E1A;--bg3:#141422;
+  --glass:rgba(255,255,255,.042);--glass2:rgba(255,255,255,.07);
+  --border:rgba(255,255,255,.075);
+  --text:#EEE9F8;--muted:rgba(238,233,248,.42);--dim:rgba(238,233,248,.22);
+  --r:18px;--rs:12px;--nav-h:72px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{font-family:'Satoshi',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;padding-bottom:var(--nav-h);}
+.atm{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 70% 50% at 20% -10%,rgba(212,168,67,.07) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 110%,rgba(62,207,160,.05) 0%,transparent 60%);}
+.app{position:relative;z-index:2;max-width:480px;margin:0 auto;}
+.screen{display:none;padding:1.25rem 1.1rem;animation:fadeUp .35s ease both;}
+.screen.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* HEADER */
+.header{padding:3.5rem 1.1rem 0;}
+.greeting{font-size:.72rem;font-weight:500;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.3rem;}
+.app-name{font-family:'Cabinet Grotesk',sans-serif;font-size:clamp(2rem,9vw,2.8rem);font-weight:900;letter-spacing:-.05em;line-height:1;margin-bottom:.15rem;}
+.app-name em{font-style:normal;background:linear-gradient(135deg,var(--gold-l),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.header-date{font-size:.72rem;color:var(--dim);margin-top:.4rem;}
+
+/* HERO */
+.hero{margin:1.25rem 1.1rem;background:var(--glass);border:1px solid var(--border);border-radius:24px;padding:1.6rem 1.5rem 1.3rem;position:relative;overflow:hidden;backdrop-filter:blur(24px);}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent 0%,var(--gold) 40%,var(--green) 70%,transparent 100%);opacity:.5;}
+.hero-label{font-size:.68rem;font-weight:600;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.4rem;}
+.hero-val{font-family:'Cabinet Grotesk',sans-serif;font-size:clamp(2.6rem,11vw,3.8rem);font-weight:900;letter-spacing:-.05em;color:var(--green);line-height:1;transition:color .4s;}
+.hero-sub{font-size:.73rem;color:var(--muted);margin-top:.3rem;margin-bottom:1.2rem;}
+.hero-pills{display:flex;gap:8px;flex-wrap:wrap;}
+.pill{display:flex;align-items:center;gap:5px;background:var(--bg3);border:1px solid var(--border);border-radius:99px;padding:5px 12px;font-size:.72rem;font-weight:500;color:var(--muted);cursor:pointer;transition:all .2s;user-select:none;}
+.pill:hover{border-color:var(--gold);color:var(--gold);}
+.pill.on{background:var(--gold-d);border-color:var(--gold);color:var(--gold-l);}
+.pill-dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+
+/* LEVEL */
+.level-wrap{margin:0 1.1rem 1.25rem;background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.25rem;}
+.level-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem;}
+.level-name{font-family:'Cabinet Grotesk',sans-serif;font-size:.9rem;font-weight:800;letter-spacing:-.02em;}
+.level-xp{font-size:.68rem;color:var(--muted);}
+.xp-track{height:6px;background:var(--bg3);border-radius:99px;overflow:hidden;}
+.xp-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--green));transition:width 1s cubic-bezier(.16,1,.3,1);position:relative;}
+.xp-fill::after{content:'';position:absolute;right:0;top:0;bottom:0;width:16px;background:rgba(255,255,255,.35);filter:blur(3px);border-radius:99px;}
+.level-tasks{font-size:.7rem;color:var(--dim);margin-top:.5rem;}
+
+/* ALERTA */
+.alerta{margin:0 1.1rem 1.25rem;background:linear-gradient(135deg,rgba(240,92,106,.09),rgba(240,160,64,.05));border:1px solid rgba(240,92,106,.28);border-radius:var(--r);padding:1rem 1.2rem;position:relative;overflow:hidden;}
+.alerta::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--red),transparent);}
+.alerta-row{display:flex;align-items:flex-start;gap:10px;}
+.alerta-icon{font-size:1.3rem;flex-shrink:0;animation:pulse-icon 2s infinite;}
+@keyframes pulse-icon{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.alerta-title{font-family:'Cabinet Grotesk',sans-serif;font-size:.92rem;font-weight:800;color:var(--red);letter-spacing:-.02em;}
+.alerta-desc{font-size:.75rem;color:var(--muted);margin-top:2px;line-height:1.5;}
+.alerta-juros{font-family:'Cabinet Grotesk',sans-serif;font-size:1.1rem;font-weight:800;color:var(--red);margin-top:5px;letter-spacing:-.03em;}
+
+/* SECTION */
+.sec{font-size:.65rem;font-weight:700;color:var(--dim);letter-spacing:.14em;text-transform:uppercase;margin-bottom:.85rem;margin-top:1.5rem;padding:0 .1rem;}
+.sec:first-child{margin-top:0;}
+
+/* CARD */
+.card{background:var(--glass);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:1rem;}
+.card-title{font-family:'Cabinet Grotesk',sans-serif;font-size:.88rem;font-weight:800;letter-spacing:-.02em;padding:.9rem 1.15rem .7rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+
+/* QUICK GRID */
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-bottom:1rem;}
+.quick-card{background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:.9rem 1rem;}
+.quick-label{font-size:.62rem;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;}
+.quick-val{font-family:'Cabinet Grotesk',sans-serif;font-size:1.25rem;font-weight:900;letter-spacing:-.04em;}
+.quick-sub{font-size:.65rem;color:var(--dim);margin-top:2px;}
+
+/* DIVIDA ROW */
+.div-row{display:flex;align-items:center;padding:.85rem 1.15rem;border-bottom:1px solid rgba(255,255,255,.04);gap:10px;cursor:pointer;transition:background .15s,opacity .3s;}
+.div-row:last-child{border-bottom:none;}
+.div-row:hover{background:var(--glass2);}
+.div-row.paid{opacity:.45;}
+.div-row.paid .div-name{text-decoration:line-through;}
+.div-check{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .25s;font-size:.7rem;}
+.div-row.paid .div-check{background:var(--green);border-color:var(--green);}
+.div-left{flex:1;min-width:0;}
+.div-name{font-size:.88rem;font-weight:500;}
+.div-meta{font-size:.68rem;color:var(--dim);margin-top:2px;}
+.div-val{font-family:'Cabinet Grotesk',sans-serif;font-size:.95rem;font-weight:800;letter-spacing:-.03em;white-space:nowrap;}
+.dbadge{font-size:.58rem;font-weight:700;padding:2px 7px;border-radius:99px;letter-spacing:.05em;white-space:nowrap;}
+.b-red{background:var(--red-d);color:var(--red);border:1px solid rgba(240,92,106,.25);}
+.b-amber{background:var(--amber-d);color:var(--amber);border:1px solid rgba(240,160,64,.25);}
+.b-blue{background:var(--blue-d);color:var(--blue);border:1px solid rgba(91,156,246,.25);}
+.b-dim{background:var(--glass);color:var(--dim);border:1px solid var(--border);}
+
+/* ENTRADA ROW */
+.ent-row{display:flex;justify-content:space-between;align-items:center;padding:.85rem 1.15rem;border-bottom:1px solid rgba(255,255,255,.04);gap:10px;}
+.ent-row:last-child{border-bottom:none;}
+.ent-left{flex:1;}
+.ent-name{font-size:.88rem;font-weight:500;}
+.ent-meta{font-size:.68rem;color:var(--dim);margin-top:2px;}
+.ent-val{font-family:'Cabinet Grotesk',sans-serif;font-size:.95rem;font-weight:800;letter-spacing:-.03em;color:var(--green);white-space:nowrap;}
+
+/* MES */
+.mes-row{display:flex;gap:8px;overflow-x:auto;padding:0 1.1rem 1rem;scrollbar-width:none;margin:0 -1.1rem;}
+.mes-row::-webkit-scrollbar{display:none;}
+.mes-card{min-width:88px;background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:.85rem .75rem;text-align:center;flex-shrink:0;transition:transform .2s,border-color .2s;}
+.mes-card:hover{transform:translateY(-2px);border-color:rgba(212,168,67,.3);}
+.mes-card.curr{border-color:var(--gold);background:var(--gold-d);}
+.mes-n{font-size:.6rem;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;}
+.mes-e{font-family:'Cabinet Grotesk',sans-serif;font-size:.9rem;font-weight:800;color:var(--green);letter-spacing:-.02em;}
+.mes-s{font-size:.65rem;color:var(--red);margin-top:2px;}
+.mes-b{font-family:'Cabinet Grotesk',sans-serif;font-size:.75rem;font-weight:700;color:var(--gold);margin-top:5px;padding-top:5px;border-top:1px solid rgba(255,255,255,.07);letter-spacing:-.02em;}
+
+/* STEP */
+.step{display:flex;gap:12px;margin-bottom:1.25rem;position:relative;}
+.step::after{content:'';position:absolute;left:13px;top:30px;bottom:-20px;width:1px;background:linear-gradient(to bottom,var(--border),transparent);}
+.step:last-child::after{display:none;}
+.step-num{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Cabinet Grotesk',sans-serif;font-size:.75rem;font-weight:900;border:1.5px solid var(--border);}
+.step-content{flex:1;min-width:0;}
+.step-title{font-family:'Cabinet Grotesk',sans-serif;font-size:.92rem;font-weight:800;letter-spacing:-.02em;margin-bottom:2px;}
+.step-sub{font-size:.72rem;color:var(--muted);line-height:1.5;margin-bottom:.6rem;}
+.step-items{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);overflow:hidden;}
+.step-item{display:flex;justify-content:space-between;align-items:center;padding:.6rem .85rem;border-bottom:1px solid rgba(255,255,255,.04);font-size:.8rem;gap:8px;}
+.step-item:last-child{border-bottom:none;}
+.step-item-l{flex:1;}
+.step-item-n{font-weight:500;}
+.step-item-note{font-size:.65rem;color:var(--dim);margin-top:1px;}
+.step-item-v{font-family:'Cabinet Grotesk',sans-serif;font-size:.85rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap;}
+.step-footer{font-size:.7rem;color:var(--muted);padding:.5rem .85rem;border-top:1px solid var(--border);background:var(--glass);}
+
+/* META */
+.meta-card{background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:1.1rem 1.2rem;margin-bottom:.75rem;transition:border-color .2s;}
+.meta-card:hover{border-color:rgba(255,255,255,.13);}
+.meta-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:.3rem;}
+.meta-name{font-family:'Cabinet Grotesk',sans-serif;font-size:.95rem;font-weight:800;letter-spacing:-.02em;}
+.meta-desc{font-size:.75rem;color:var(--muted);margin-bottom:.75rem;line-height:1.5;}
+.meta-track{height:5px;background:var(--bg3);border-radius:99px;overflow:hidden;margin-bottom:.35rem;}
+.meta-fill{height:100%;border-radius:99px;transition:width 1.1s cubic-bezier(.16,1,.3,1);position:relative;}
+.meta-fill::after{content:'';position:absolute;right:0;top:0;bottom:0;width:14px;background:rgba(255,255,255,.3);filter:blur(3px);border-radius:99px;}
+.meta-pct{font-size:.65rem;color:var(--muted);display:flex;justify-content:space-between;}
+
+/* HIST */
+.hist-row{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1.15rem;border-bottom:1px solid rgba(255,255,255,.04);gap:10px;}
+.hist-row:last-child{border-bottom:none;}
+.hist-name{font-size:.83rem;font-weight:500;}
+.hist-date{font-size:.65rem;color:var(--dim);margin-top:1px;}
+.hist-val{font-family:'Cabinet Grotesk',sans-serif;font-size:.88rem;font-weight:800;color:var(--green);letter-spacing:-.02em;white-space:nowrap;}
+.empty-hist{padding:2rem 1rem;text-align:center;color:var(--dim);font-size:.8rem;line-height:1.7;}
+
+/* TOGGLE */
+.iphone-toggle{margin:0 1.1rem 1rem;background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;transition:border-color .2s;}
+.iphone-toggle:hover{border-color:var(--gold);}
+.iphone-left{flex:1;}
+.iphone-title{font-family:'Cabinet Grotesk',sans-serif;font-size:.88rem;font-weight:800;letter-spacing:-.02em;}
+.iphone-sub{font-size:.72rem;color:var(--muted);margin-top:2px;}
+.toggle-switch{width:44px;height:26px;border-radius:99px;background:var(--bg3);border:1.5px solid var(--border);position:relative;flex-shrink:0;transition:all .3s;}
+.toggle-switch.on{background:var(--gold-d);border-color:var(--gold);}
+.toggle-knob{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--dim);transition:all .3s;}
+.toggle-switch.on .toggle-knob{left:calc(100% - 20px);background:var(--gold);}
+
+/* CHART */
+.chart-wrap{padding:.5rem 1rem 1rem;position:relative;height:160px;}
+
+/* NAV */
+.nav{position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);background:rgba(8,8,16,.88);backdrop-filter:blur(30px);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;padding:0 .5rem;z-index:100;}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:.5rem .75rem;border-radius:var(--rs);cursor:pointer;transition:all .2s;user-select:none;background:none;border:none;color:var(--dim);min-width:56px;}
+.nav-btn.active{color:var(--gold);}
+.nav-btn:hover{color:var(--text);}
+.nav-icon{font-size:1.25rem;line-height:1;transition:transform .2s;}
+.nav-btn.active .nav-icon{transform:scale(1.12);}
+.nav-label{font-size:.6rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(var(--nav-h) + 12px);left:50%;transform:translateX(-50%) translateY(10px);background:var(--bg3);border:1px solid var(--border);border-radius:99px;padding:.55rem 1.1rem;font-size:.78rem;font-weight:500;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.16,1,.3,1);white-space:nowrap;z-index:200;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* CONFETTI */
+.cp{position:fixed;pointer-events:none;z-index:9999;width:8px;height:8px;border-radius:2px;animation:cfFall 1.2s ease-in forwards;}
+@keyframes cfFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(80vh) rotate(720deg);opacity:0}}
+@keyframes bounceIn{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.bounce{animation:bounceIn .4s cubic-bezier(.16,1,.3,1) both;}
+</style>
+</head>
+<body>
+<div class="atm"></div>
+<div class="toast" id="toast"></div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="greeting">Bem-vindo de volta</div>
+  <div class="app-name">Painel <em>Escala</em></div>
+  <div class="header-date" id="liveDate"></div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">Saldo pós-quitação estimado</div>
+  <div class="hero-val" id="heroVal">R$ 8.230</div>
+  <div class="hero-sub" id="heroSub">cenário conservador · sem iPhone</div>
+  <div class="hero-pills">
+    <div class="pill" id="pillIphone" onclick="toggleIphone()"><div class="pill-dot"></div><span>+ iPhone</span></div>
+    <div class="pill on"><div class="pill-dot"></div><span>Conservador</span></div>
+  </div>
+</div>
+
+<div class="app">
+
+<!-- ══ HOME ══ -->
+<div class="screen active" id="s-home">
+  <div class="alerta" id="alertaPapa">
+    <div class="alerta-row">
+      <div class="alerta-icon">⚠️</div>
+      <div>
+        <div class="alerta-title">Papa — vence hoje</div>
+        <div class="alerta-desc" id="papaDesc">+R$ 30,00 por dia de atraso a partir de hoje.</div>
+        <div class="alerta-juros" id="papaJuros"></div>
+      </div>
+    </div>
+  </div>
+  <div class="level-wrap">
+    <div class="level-top">
+      <div class="level-name" id="levelName">🏆 Nível 1 · Quitação</div>
+      <div class="level-xp" id="levelXP">0 / 100 XP</div>
+    </div>
+    <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+    <div class="level-tasks" id="levelTasks">Quite as dívidas urgentes para ganhar XP</div>
+  </div>
+  <div class="sec">Resumo</div>
+  <div class="quick-grid">
+    <div class="quick-card"><div class="quick-label">A receber</div><div class="quick-val" style="color:var(--green);">R$ 16.078</div><div class="quick-sub">rescisão + FGTS + seguro</div></div>
+    <div class="quick-card"><div class="quick-label">Dívidas</div><div class="quick-val" style="color:var(--red);" id="qDiv">R$ 7.848</div><div class="quick-sub">total estimado</div></div>
+    <div class="quick-card"><div class="quick-label">Pagas</div><div class="quick-val" style="color:var(--gold);" id="qPagas">R$ 0</div><div class="quick-sub" id="qPagasSub">0 de 9 quitadas</div></div>
+    <div class="quick-card"><div class="quick-label">Restam</div><div class="quick-val" style="color:var(--blue);" id="qRestam">R$ 7.848</div><div class="quick-sub">a quitar ainda</div></div>
+  </div>
+  <div class="sec">Histórico de pagamentos</div>
+  <div class="card"><div id="histList"><div class="empty-hist">Nenhum pagamento registrado ainda.<br>Vá em Dívidas e marque como paga! ✓</div></div></div>
+</div>
+
+<!-- ══ DÍVIDAS ══ -->
+<div class="screen" id="s-dividas">
+  <div class="sec">⚡ Alta prioridade</div>
+  <div class="card"><div id="lista-urgente"></div></div>
+  <div class="sec">📋 Normal</div>
+  <div class="card"><div id="lista-normal"></div></div>
+  <div class="sec">🕐 Secundárias</div>
+  <div class="card"><div id="lista-sec"></div></div>
+</div>
+
+<!-- ══ ENTRADAS ══ -->
+<div class="screen" id="s-entradas">
+  <div class="sec">Entradas confirmadas</div>
+  <div class="card">
+    <div class="ent-row"><div class="ent-left"><div class="ent-name">Rescisão líquida</div><div class="ent-meta">Disponível agora</div></div><div class="ent-val">+R$ 4.900</div></div>
+    <div class="ent-row"><div class="ent-left"><div class="ent-name">FGTS disponível</div><div class="ent-meta">R$ 3.590 − R$ 1.311,87 bloqueado · requer identidade</div></div><div class="ent-val">+R$ 2.278</div></div>
+    <div class="ent-row"><div class="ent-left"><div class="ent-name">Seguro-desemprego × 5</div><div class="ent-meta">~R$ 1.780/mês · 5 parcelas mensais</div></div><div class="ent-val">+R$ 8.900</div></div>
+    <div class="ent-row" style="background:var(--gold-d)"><div class="ent-left"><div class="ent-name" style="color:var(--gold-l)">iPhone 14 Pro (opcional)</div><div class="ent-meta">Vender R$ 2.200 · comprar R$ 900</div></div><div class="ent-val" style="color:var(--gold)">+R$ 1.100</div></div>
+  </div>
+  <div class="iphone-toggle" onclick="toggleIphone()">
+    <div class="iphone-left"><div class="iphone-title">Vender iPhone?</div><div class="iphone-sub">Ativa +R$ 1.100 no saldo total</div></div>
+    <div class="toggle-switch" id="iphSwitch"><div class="toggle-knob"></div></div>
+  </div>
+  <div class="sec">Mês a mês — seguro-desemprego</div>
+  <div class="mes-row">
+    <div class="mes-card curr"><div class="mes-n">Mês 1</div><div class="mes-e">+R$ 16.078</div><div class="mes-s">−R$ 7.848</div><div class="mes-b">≈ R$ 8.230</div></div>
+    <div class="mes-card"><div class="mes-n">Mês 2</div><div class="mes-e">+R$ 1.780</div><div class="mes-s">essenciais</div><div class="mes-b">≈ R$ 10.010</div></div>
+    <div class="mes-card"><div class="mes-n">Mês 3</div><div class="mes-e">+R$ 1.780</div><div class="mes-s">essenciais</div><div class="mes-b">≈ R$ 11.790</div></div>
+    <div class="mes-card"><div class="mes-n">Mês 4</div><div class="mes-e">+R$ 1.780</div><div class="mes-s">essenciais</div><div class="mes-b">≈ R$ 13.570</div></div>
+    <div class="mes-card"><div class="mes-n">Mês 5</div><div class="mes-e">+R$ 1.780</div><div class="mes-s">última</div><div class="mes-b">≈ R$ 15.350</div></div>
+  </div>
+  <div class="sec">Evolução do saldo</div>
+  <div class="card"><div class="chart-wrap"><canvas id="chartMes"></canvas></div></div>
+</div>
+
+<!-- ══ PLANO ══ -->
+<div class="screen" id="s-plano">
+  <div class="sec">Plano de ação</div>
+  <div class="step">
+    <div class="step-num" style="color:var(--red);border-color:rgba(240,92,106,.4);background:var(--red-d)">1</div>
+    <div class="step-content"><div class="step-title" style="color:var(--red)">Hoje — Papa vence ⚡</div><div class="step-sub">+R$ 30 por dia de atraso acumulando agora</div></div>
+  </div>
+  <div class="step">
+    <div class="step-num" style="color:var(--amber);border-color:rgba(240,160,64,.4);background:var(--amber-d)">2</div>
+    <div class="step-content">
+      <div class="step-title" style="color:var(--amber)">Terça/Quarta — Rescisão cai</div>
+      <div class="step-sub">Pagar urgências + tirar identidade imediatamente</div>
+      <div class="step-items">
+        <div class="step-item"><div class="step-item-l"><div class="step-item-n">Fafá + Matheus + Bruno</div><div class="step-item-note">urgentes</div></div><div class="step-item-v" style="color:var(--red)">−R$ 3.256</div></div>
+        <div class="step-item"><div class="step-item-l"><div class="step-item-n">Leonardo + Tio da Eduarda</div><div class="step-item-note">antes de 20/05</div></div><div class="step-item-v" style="color:var(--red)">−R$ 778</div></div>
+        <div class="step-item" style="background:var(--amber-d)"><div class="step-item-l"><div class="step-item-n" style="color:var(--amber)">🔑 2ª via identidade</div><div class="step-item-note" style="color:var(--amber);opacity:.7">Desbloqueia FGTS e seguro-desemprego</div></div><div class="step-item-v" style="color:var(--amber)">−R$ 116</div></div>
+        <div class="step-footer">Sobra da rescisão: <strong style="color:var(--green)">≈ R$ 750</strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num" style="color:var(--blue);border-color:rgba(91,156,246,.4);background:var(--blue-d)">3</div>
+    <div class="step-content">
+      <div class="step-title" style="color:var(--blue)">~3 dias — Identidade chega</div>
+      <div class="step-sub">Sacar FGTS + dar entrada no seguro-desemprego</div>
+      <div class="step-items">
+        <div class="step-item" style="background:var(--green-d)"><div class="step-item-l"><div class="step-item-n" style="color:var(--green)">Sacar FGTS</div><div class="step-item-note" style="color:var(--green);opacity:.7">Requer identidade nova</div></div><div class="step-item-v" style="color:var(--green)">+R$ 2.278</div></div>
+        <div class="step-item" style="background:var(--green-d)"><div class="step-item-l"><div class="step-item-n" style="color:var(--green)">Dar entrada no seguro</div><div class="step-item-note" style="color:var(--green);opacity:.7">5 × ~R$ 1.780</div></div><div class="step-item-v" style="color:var(--green)">+R$ 8.900</div></div>
+        <div class="step-footer">Saldo após FGTS: <strong style="color:var(--green)">≈ R$ 3.028</strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num" style="color:var(--gold);border-color:rgba(212,168,67,.4);background:var(--gold-d)">4</div>
+    <div class="step-content">
+      <div class="step-title" style="color:var(--gold)">Semana 2+ — Estabilizado</div>
+      <div class="step-sub">Essenciais pessoais, perfume, parcelamentos</div>
+      <div class="step-items">
+        <div class="step-item"><div class="step-item-l"><div class="step-item-n">Barbeiro, remédio, desodorante</div></div><div class="step-item-v" style="color:var(--blue)">−R$ 95</div></div>
+        <div class="step-item"><div class="step-item-l"><div class="step-item-n">Perfume</div><div class="step-item-note">imagem · eventos · trabalho</div></div><div class="step-item-v" style="color:var(--gold)">−R$ 300</div></div>
+        <div class="step-item"><div class="step-item-l"><div class="step-item-n">Márcio Mendes</div><div class="step-item-note">parcelar meses 2–4</div></div><div class="step-item-v" style="color:var(--amber)">−R$ 1.050</div></div>
+        <div class="step-item"><div class="step-item-l"><div class="step-item-n">Processo em aberto</div><div class="step-item-note">verificar prazo</div></div><div class="step-item-v" style="color:var(--amber)">~−R$ 2.000</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="sec" style="margin-top:2rem">Metas de escala</div>
+  <div class="meta-card">
+    <div class="meta-top"><div class="meta-name">🏆 Nível 1 · Quitação total</div><span class="dbadge b-amber">ativo</span></div>
+    <div class="meta-desc">Zerar todas as dívidas urgentes com rescisão + FGTS</div>
+    <div class="meta-track"><div class="meta-fill" style="width:0%;background:linear-gradient(90deg,#9A7020,var(--gold))" data-target="85"></div></div>
+    <div class="meta-pct"><span>85% coberto</span><span>R$ 7.595 de R$ 7.848</span></div>
+  </div>
+  <div class="meta-card">
+    <div class="meta-top"><div class="meta-name">🛡️ Nível 2 · Reserva de emergência</div><span class="dbadge b-blue">em construção</span></div>
+    <div class="meta-desc">Guardar R$ 5.000 nos primeiros 3 meses de seguro</div>
+    <div class="meta-track"><div class="meta-fill" style="width:0%;background:linear-gradient(90deg,#2A4F8A,var(--blue))" data-target="62"></div></div>
+    <div class="meta-pct"><span>62%</span><span>R$ 3.100 de R$ 5.000</span></div>
+  </div>
+  <div class="meta-card">
+    <div class="meta-top"><div class="meta-name">🚀 Nível 3 · Renda ativa</div><span class="dbadge b-dim">bloqueado</span></div>
+    <div class="meta-desc">Gerar R$ 2.500/mês antes do seguro acabar</div>
+    <div class="meta-track"><div class="meta-fill" style="width:0%;background:linear-gradient(90deg,#1E6B4A,var(--green))" data-target="20"></div></div>
+    <div class="meta-pct"><span>20%</span><span>em construção</span></div>
+  </div>
+  <div class="meta-card">
+    <div class="meta-top"><div class="meta-name">💎 Nível 4 · Escala real</div><span class="dbadge b-dim">bloqueado</span></div>
+    <div class="meta-desc">Capital R$ 10.000+ para investir ou empreender</div>
+    <div class="meta-track"><div class="meta-fill" style="width:0%;background:linear-gradient(90deg,#6A3AAA,var(--purple))" data-target="5"></div></div>
+    <div class="meta-pct"><span>5%</span><span>desbloqueado após nível 3</span></div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="goTo('home',this)"><div class="nav-icon">⌂</div><div class="nav-label">Home</div></button>
+  <button class="nav-btn" onclick="goTo('dividas',this)"><div class="nav-icon">◎</div><div class="nav-label">Dívidas</div></button>
+  <button class="nav-btn" onclick="goTo('entradas',this)"><div class="nav-icon">↑</div><div class="nav-label">Entradas</div></button>
+  <button class="nav-btn" onclick="goTo('plano',this)"><div class="nav-icon">▲</div><div class="nav-label">Plano</div></button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const DIVIDAS = [
+  {id:'papa',     nome:'Papa',             val:0,      badge:'b-red',   grupo:'urgente', meta:'Venceu hoje · +R$ 30/dia',          xp:15},
+  {id:'fafa',     nome:'Fafá',             val:2700,   badge:'b-red',   grupo:'urgente', meta:'Assim que receber (orig. R$ 2.600)', xp:25},
+  {id:'matheus',  nome:'Matheus',          val:150,    badge:'b-red',   grupo:'urgente', meta:'Urgente · assim que receber',        xp:8},
+  {id:'bruno',    nome:'Bruno',            val:406.26, badge:'b-red',   grupo:'urgente', meta:'Urgente · assim que receber',        xp:10},
+  {id:'leonardo', nome:'Leonardo Moser',   val:139.50, badge:'b-amber', grupo:'normal',  meta:'Antes de 20/05',                    xp:7},
+  {id:'tioedua',  nome:'Tio da Eduarda',   val:638.20, badge:'b-amber', grupo:'normal',  meta:'Antes de 20/05',                    xp:10},
+  {id:'identidade',nome:'2ª via identidade',val:115.80,badge:'b-blue',  grupo:'normal',  meta:'🔑 Desbloqueia FGTS e seguro',      xp:12},
+  {id:'marcio',   nome:'Márcio Mendes',    val:1050,   badge:'b-dim',   grupo:'sec',     meta:'Pode parcelar · sem urgência',       xp:15},
+  {id:'processo', nome:'Processo em aberto',val:2000,  badge:'b-dim',   grupo:'sec',     meta:'Estimativa com juros · verificar',   xp:20},
+];
+
+const LEVELS = [
+  {max:30,  name:'🏆 Nível 1 · Quitação',  task:'Quite as dívidas urgentes para ganhar XP'},
+  {max:60,  name:'🛡️ Nível 2 · Reserva',  task:'Construindo reserva de emergência'},
+  {max:85,  name:'🚀 Nível 3 · Renda',     task:'Gerando renda própria'},
+  {max:101, name:'💎 Nível 4 · Escala',    task:'Investindo e escalando! Você chegou lá 🎉'},
+];
+
+let S = JSON.parse(localStorage.getItem('escala_v1')||'null') || {paid:[],hist:[],iphone:false,xp:0};
+const save = () => localStorage.setItem('escala_v1', JSON.stringify(S));
+
+// NAV
+function goTo(id, btn) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const sc = document.getElementById('s-'+id);
+  sc.classList.add('active');
+  sc.style.animation='none'; sc.offsetHeight; sc.style.animation='';
+  btn.classList.add('active');
+  if(id==='entradas') drawChart();
+  if(id==='plano') setTimeout(animMetas, 200);
+}
+
+// DATE
+document.getElementById('liveDate').textContent =
+  new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+// PAPA
+function updatePapa() {
+  const venc=new Date('2026-05-17'); venc.setHours(0,0,0,0);
+  const hj=new Date(); hj.setHours(0,0,0,0);
+  const dias=Math.max(0,Math.floor((hj-venc)/86400000));
+  if(S.paid.includes('papa')) { document.getElementById('alertaPapa').style.display='none'; return; }
+  document.getElementById('alertaPapa').style.display='';
+  document.getElementById('papaJuros').textContent = dias>0
+    ? `+R$ ${dias*30} em juros (${dias} dia${dias>1?'s':''} de atraso)`
+    : 'Pague hoje para evitar juros!';
+}
+
+// IPHONE
+function toggleIphone() {
+  S.iphone=!S.iphone; save();
+  document.getElementById('iphSwitch').classList.toggle('on',S.iphone);
+  document.getElementById('pillIphone').classList.toggle('on',S.iphone);
+  updateHero();
+  toast(S.iphone?'📱 +R$ 1.100 do iPhone ativado!':'📱 iPhone removido do cálculo');
+}
+
+// HERO
+function updateHero() {
+  const paid = DIVIDAS.filter(d=>S.paid.includes(d.id)).reduce((a,d)=>a+d.val,0);
+  const totalDiv = DIVIDAS.reduce((a,d)=>a+d.val,0);
+  const base = 16078.13 - (totalDiv - paid);
+  const total = Math.round(base + (S.iphone?1100:0));
+  document.getElementById('heroVal').textContent = 'R$ '+total.toLocaleString('pt-BR');
+  document.getElementById('heroSub').textContent = S.iphone ? 'com venda do iPhone incluída' : 'cenário conservador · sem iPhone';
+}
+
+// STATS
+function updateStats() {
+  const paid=DIVIDAS.filter(d=>S.paid.includes(d.id));
+  const totalPago=paid.reduce((a,d)=>a+d.val,0);
+  const totalDiv=DIVIDAS.reduce((a,d)=>a+d.val,0);
+  document.getElementById('qPagas').textContent='R$ '+Math.round(totalPago).toLocaleString('pt-BR');
+  document.getElementById('qPagasSub').textContent=`${paid.length} de ${DIVIDAS.length} quitadas`;
+  document.getElementById('qRestam').textContent='R$ '+Math.round(totalDiv-totalPago).toLocaleString('pt-BR');
+}
+
+// XP
+function updateXP() {
+  const xp=Math.min(100,S.xp);
+  document.getElementById('xpFill').style.width=xp+'%';
+  document.getElementById('levelXP').textContent=xp+' / 100 XP';
+  const lv=LEVELS.find(l=>xp<l.max)||LEVELS[3];
+  document.getElementById('levelName').textContent=lv.name;
+  document.getElementById('levelTasks').textContent=lv.task;
+}
+
+// TOAST
+let tT; function toast(msg){const e=document.getElementById('toast');e.textContent=msg;e.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('show'),2800);}
+
+// CONFETTI
+function confetti(){const c=['#D4A843','#3ECFA0','#F05C6A','#5B9CF6','#9B7FEA','#F0A040'];for(let i=0;i<28;i++){const e=document.createElement('div');e.className='cp';e.style.cssText=`left:${20+Math.random()*60}%;top:${Math.random()*15}%;background:${c[Math.floor(Math.random()*c.length)]};animation-delay:${Math.random()*.4}s;animation-duration:${.8+Math.random()*.7}s;border-radius:${Math.random()>.5?'50%':'2px'};`;document.body.appendChild(e);setTimeout(()=>e.remove(),1600);}}
+
+// RENDER DIVIDAS
+function renderDividas() {
+  ['urgente','normal','sec'].forEach(g=>{document.getElementById('lista-'+g).innerHTML='';});
+  DIVIDAS.forEach(d=>{
+    const paid=S.paid.includes(d.id);
+    const el=document.createElement('div');
+    el.className='div-row'+(paid?' paid':'');
+    el.id='row-'+d.id;
+    const lbl=d.grupo==='urgente'?'⚡ urgente':d.grupo==='normal'?'antes 20/05':'secundária';
+    const valStr=d.id==='papa'?(paid?'✓ pago':'+R$30/dia'):(paid?'✓ pago':'−R$ '+d.val.toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:2}));
+    el.innerHTML=`<div class="div-check">${paid?'✓':''}</div><div class="div-left"><div class="div-name">${d.nome}</div><div class="div-meta">${d.meta}</div></div><span class="dbadge ${d.badge}" style="margin-right:6px">${lbl}</span><div class="div-val" style="color:${paid?'var(--green)':'var(--red)'}">${valStr}</div>`;
+    el.onclick=()=>togglePaid(d.id);
+    document.getElementById('lista-'+d.grupo).appendChild(el);
+  });
+}
+
+// TOGGLE PAID
+function togglePaid(id) {
+  const d=DIVIDAS.find(x=>x.id===id);
+  const wasPaid=S.paid.includes(id);
+  const prevXP=S.xp;
+  if(!wasPaid){
+    S.paid.push(id);
+    S.xp=Math.min(100,S.xp+d.xp);
+    S.hist.unshift({nome:d.nome,val:d.val,data:new Date().toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})});
+    toast(`✅ ${d.nome} quitado! +${d.xp} XP`);
+    if(S.xp>=30&&prevXP<30){setTimeout(()=>{confetti();toast('🎉 Nível 2 desbloqueado!');},400);}
+    if(S.xp>=60&&prevXP<60){setTimeout(()=>{confetti();toast('🎉 Nível 3 desbloqueado!');},400);}
+    if(S.xp>=85&&prevXP<85){setTimeout(()=>{confetti();toast('💎 Nível 4 desbloqueado!');},400);}
+  } else {
+    S.paid=S.paid.filter(x=>x!==id);
+    S.xp=Math.max(0,S.xp-d.xp);
+    S.hist=S.hist.filter(h=>h.nome!==d.nome);
+    toast(`↩️ ${d.nome} desmarcado`);
+  }
+  save(); renderDividas(); renderHist(); updateXP(); updateStats(); updateHero(); updatePapa();
+  const row=document.getElementById('row-'+id);
+  if(row){row.classList.add('bounce');setTimeout(()=>row.classList.remove('bounce'),400);}
+}
+
+// HIST
+function renderHist(){
+  const el=document.getElementById('histList');
+  if(!S.hist.length){el.innerHTML='<div class="empty-hist">Nenhum pagamento registrado ainda.<br>Vá em Dívidas e marque como paga! ✓</div>';return;}
+  el.innerHTML=S.hist.map(h=>`<div class="hist-row"><div><div class="hist-name">${h.nome}</div><div class="hist-date">${h.data}</div></div><div class="hist-val">${h.val>0?'−R$ '+h.val.toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:2}):'Pago'}</div></div>`).join('');
+}
+
+// CHART
+let chart;
+function drawChart(){
+  const ctx=document.getElementById('chartMes');
+  if(!ctx)return;
+  if(chart)chart.destroy();
+  chart=new Chart(ctx,{type:'line',data:{labels:['Mês 1','Mês 2','Mês 3','Mês 4','Mês 5','Mês 6'],datasets:[
+    {label:'Sem emprego',data:[8230,10010,11790,13570,15350,15350],borderColor:'#5B9CF6',backgroundColor:'rgba(91,156,246,.07)',fill:true,tension:.4,borderWidth:2,pointRadius:4,pointBackgroundColor:'#5B9CF6'},
+    {label:'Com emprego (mês 4)',data:[8230,10010,11790,14290,17030,19770],borderColor:'#3ECFA0',backgroundColor:'rgba(62,207,160,.05)',fill:false,tension:.4,borderWidth:2,borderDash:[5,4],pointRadius:4,pointBackgroundColor:'#3ECFA0'},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'R$ '+c.parsed.y.toLocaleString('pt-BR')}}},scales:{y:{ticks:{callback:v=>'R$'+(v/1000).toFixed(0)+'k',font:{size:10},color:'rgba(238,233,248,.35)'},grid:{color:'rgba(255,255,255,.05)'},border:{display:false}},x:{ticks:{font:{size:10},color:'rgba(238,233,248,.35)'},grid:{display:false},border:{display:false}}}}});
+}
+
+// METAS
+function animMetas(){document.querySelectorAll('.meta-fill[data-target]').forEach(e=>{e.style.width=e.dataset.target+'%';});}
+
+// INIT
+updatePapa(); updateHero(); updateXP(); updateStats(); renderDividas(); renderHist();
+document.getElementById('iphSwitch').classList.toggle('on',S.iphone);
+document.getElementById('pillIphone').classList.toggle('on',S.iphone);
+setTimeout(()=>{document.getElementById('xpFill').style.width=Math.min(100,S.xp)+'%';},400);
+</script>
+</body>
+</html>
